@@ -20,7 +20,12 @@ def _carga_env(fichero: Path) -> None:
         if not linea or linea.startswith("#") or "=" not in linea:
             continue
         k, _, v = linea.partition("=")
-        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        v = v.strip()
+        if v[:1] in ("'", '"'):
+            v = v[1:].split(v[0], 1)[0]           # valor entre comillas: se respeta tal cual
+        else:
+            v = v.split(" #", 1)[0].strip()       # comentario al final de la línea
+        os.environ.setdefault(k.strip(), v)
 
 
 _carga_env(RAIZ / ".env")
