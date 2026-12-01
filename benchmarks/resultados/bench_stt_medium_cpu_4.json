@@ -1,0 +1,49 @@
+{
+ "modelo": "medium",
+ "device": "cpu",
+ "hilos": 4,
+ "filas": [
+  {
+   "wav": "piper-carlfm.wav",
+   "audio_s": 15.39,
+   "stt_s": 9.15,
+   "rtf": 0.594,
+   "wer": 0.022
+  },
+  {
+   "wav": "piper-davefx.wav",
+   "audio_s": 14.95,
+   "stt_s": 8.38,
+   "rtf": 0.561,
+   "wer": 0.022
+  },
+  {
+   "wav": "piper-mls10246.wav",
+   "audio_s": 20.83,
+   "stt_s": 9.2,
+   "rtf": 0.442,
+   "wer": 0.391
+  },
+  {
+   "wav": "piper-mls9972.wav",
+   "audio_s": 29.04,
+   "stt_s": 8.7,
+   "rtf": 0.3,
+   "wer": 0.239
+  },
+  {
+   "wav": "piper-sharvard-F.wav",
+   "audio_s": 14.98,
+   "stt_s": 8.4,
+   "rtf": 0.561,
+   "wer": 0.022
+  },
+  {
+   "wav": "piper-sharvard-M.wav",
+   "audio_s": 15.66,
+   "stt_s": 9.68,
+   "rtf": 0.618,
+   "wer": 0.022
+  }
+ ]
+}

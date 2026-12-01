@@ -1,0 +1,28 @@
+{
+ "modelo": "small",
+ "device": "cpu",
+ "hilos": 6,
+ "filas": [
+  {
+   "wav": "f5-es-nfe16.wav",
+   "audio_s": 16.18,
+   "stt_s": 4.8,
+   "rtf": 0.296,
+   "wer": 0.065
+  },
+  {
+   "wav": "f5-es-nfe32.wav",
+   "audio_s": 16.18,
+   "stt_s": 3.57,
+   "rtf": 0.221,
+   "wer": 0.13
+  },
+  {
+   "wav": "xtts2-Sofia_Hellen-stream20.wav",
+   "audio_s": 18.75,
+   "stt_s": 3.36,
+   "rtf": 0.179,
+   "wer": 0.043
+  }
+ ]
+}

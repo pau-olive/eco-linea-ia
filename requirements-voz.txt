@@ -1,0 +1,5 @@
+# Opcional: backends de voz reales (STT y TTS). faster-whisper en GPU necesita CUDA.
+faster-whisper>=1.0
+soundfile>=0.12
+edge-tts>=6.1
+piper-tts>=1.3

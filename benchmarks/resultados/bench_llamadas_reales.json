@@ -1,0 +1,60 @@
+{
+ "modelo_stt": "large-v3",
+ "s_entre_turnos": 15.0,
+ "filas": [
+  {
+   "llamadas": 1,
+   "latencia_media_s": 0.722,
+   "latencia_p95_s": 0.825,
+   "peor_s": 0.922,
+   "servicio_gpu_s": 0.653,
+   "uso_gpu": 0.044,
+   "carga": 14.4
+  },
+  {
+   "llamadas": 8,
+   "latencia_media_s": 0.676,
+   "latencia_p95_s": 0.764,
+   "peor_s": 1.051,
+   "servicio_gpu_s": 0.579,
+   "uso_gpu": 0.309,
+   "carga": 12.5
+  },
+  {
+   "llamadas": 16,
+   "latencia_media_s": 0.731,
+   "latencia_p95_s": 1.119,
+   "peor_s": 1.858,
+   "servicio_gpu_s": 0.577,
+   "uso_gpu": 0.615,
+   "carga": 8.8
+  },
+  {
+   "llamadas": 24,
+   "latencia_media_s": 0.909,
+   "latencia_p95_s": 1.415,
+   "peor_s": 2.842,
+   "servicio_gpu_s": 0.598,
+   "uso_gpu": 0.957,
+   "carga": 22.0
+  },
+  {
+   "llamadas": 32,
+   "latencia_media_s": 3.648,
+   "latencia_p95_s": 3.99,
+   "peor_s": 4.857,
+   "servicio_gpu_s": 0.584,
+   "uso_gpu": 1.246,
+   "carga": 24.7
+  },
+  {
+   "llamadas": 40,
+   "latencia_media_s": 8.302,
+   "latencia_p95_s": 9.563,
+   "peor_s": 9.725,
+   "servicio_gpu_s": 0.597,
+   "uso_gpu": 1.593,
+   "carga": 25.4
+  }
+ ]
+}

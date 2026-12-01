@@ -1,0 +1,68 @@
+[
+ {
+  "voz": "piper-sharvard-F",
+  "sr": 22050,
+  "carga_s": 2.65,
+  "primer_trozo_s": 0.148,
+  "total_s": 0.54,
+  "audio_s": 14.98,
+  "rtf": 0.036,
+  "trozos": 4,
+  "wav": "audio/piper-sharvard-F.wav"
+ },
+ {
+  "voz": "piper-sharvard-M",
+  "sr": 22050,
+  "carga_s": 2.55,
+  "primer_trozo_s": 0.132,
+  "total_s": 0.5,
+  "audio_s": 15.66,
+  "rtf": 0.032,
+  "trozos": 4,
+  "wav": "audio/piper-sharvard-M.wav"
+ },
+ {
+  "voz": "piper-davefx",
+  "sr": 22050,
+  "carga_s": 2.64,
+  "primer_trozo_s": 0.122,
+  "total_s": 0.5,
+  "audio_s": 14.95,
+  "rtf": 0.034,
+  "trozos": 4,
+  "wav": "audio/piper-davefx.wav"
+ },
+ {
+  "voz": "piper-carlfm",
+  "sr": 16000,
+  "carga_s": 3.18,
+  "primer_trozo_s": 0.075,
+  "total_s": 0.31,
+  "audio_s": 15.39,
+  "rtf": 0.02,
+  "trozos": 4,
+  "wav": "audio/piper-carlfm.wav"
+ },
+ {
+  "voz": "piper-mls9972",
+  "sr": 16000,
+  "carga_s": 2.59,
+  "primer_trozo_s": 0.139,
+  "total_s": 0.59,
+  "audio_s": 29.04,
+  "rtf": 0.02,
+  "trozos": 4,
+  "wav": "audio/piper-mls9972.wav"
+ },
+ {
+  "voz": "piper-mls10246",
+  "sr": 16000,
+  "carga_s": 2.65,
+  "primer_trozo_s": 0.118,
+  "total_s": 0.49,
+  "audio_s": 20.83,
+  "rtf": 0.023,
+  "trozos": 4,
+  "wav": "audio/piper-mls10246.wav"
+ }
+]

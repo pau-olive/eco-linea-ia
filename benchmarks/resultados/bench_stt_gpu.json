@@ -1,0 +1,50 @@
+[
+ {
+  "modelo": "small",
+  "ctype": "int8_float16",
+  "caso": "turno_4s",
+  "carga_s": 2.4,
+  "stt_s": 0.209,
+  "rtf": 0.052
+ },
+ {
+  "modelo": "small",
+  "ctype": "int8_float16",
+  "caso": "frase_15s",
+  "carga_s": 2.4,
+  "stt_s": 0.479,
+  "rtf": 0.032
+ },
+ {
+  "modelo": "medium",
+  "ctype": "int8_float16",
+  "caso": "turno_4s",
+  "carga_s": 3.6,
+  "stt_s": 0.387,
+  "rtf": 0.097
+ },
+ {
+  "modelo": "medium",
+  "ctype": "int8_float16",
+  "caso": "frase_15s",
+  "carga_s": 3.6,
+  "stt_s": 0.912,
+  "rtf": 0.061
+ },
+ {
+  "modelo": "large-v3",
+  "ctype": "int8_float16",
+  "caso": "turno_4s",
+  "carga_s": 49.0,
+  "stt_s": 0.558,
+  "rtf": 0.139
+ },
+ {
+  "modelo": "large-v3",
+  "ctype": "int8_float16",
+  "caso": "frase_15s",
+  "carga_s": 49.0,
+  "stt_s": 1.303,
+  "rtf": 0.087
+ }
+]

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eco · consola de la línea</title>
+<style>
+  :root { --fondo:#0f172a; --panel:#111c33; --borde:#1e2b47; --texto:#e2e8f0; --suave:#94a3b8; --acento:#38bdf8; --ok:#4ade80; --mal:#f87171; --aviso:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:14px/1.45 Inter, system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--borde); }
+  header h1 { font-size:18px; margin:0; }
+  header .sub { color:var(--suave); font-size:13px; }
+  header a { margin-left:auto; color:var(--acento); text-decoration:none; font-size:13px; }
+  main { display:grid; grid-template-columns: 420px 1fr; gap:18px; padding:18px 22px; max-width:1280px; margin:0 auto; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:16px; }
+  .panel + .panel { margin-top:18px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--acento); margin:0 0 12px; }
+  .linea { display:flex; align-items:center; gap:12px; }
+  .led { width:12px; height:12px; border-radius:50%; background:var(--suave); }
+  .led.ok { background:var(--ok); box-shadow:0 0 10px var(--ok); } .led.ocupada { background:var(--aviso); box-shadow:0 0 10px var(--aviso); }
+  .suave { color:var(--suave); font-size:13px; }
+  .llamada { padding:10px 12px; border:1px solid var(--borde); border-radius:10px; margin-bottom:8px; cursor:pointer; }
+  .llamada:hover, .llamada.sel { border-color:var(--acento); }
+  .llamada .cab { display:flex; justify-content:space-between; gap:8px; }
+  .et { font-size:11px; border-radius:999px; padding:1px 8px; border:1px solid var(--borde); }
+  .et.si { color:var(--ok); border-color:var(--ok); } .et.no { color:var(--suave); }
+  .msg { max-width:78%; padding:8px 12px; border-radius:12px; margin:6px 0; }
+  .ia { background:#16233f; border:1px solid var(--borde); }
+  .yo { background:#1f3a5c; margin-left:auto; }
+  .msg .quien { font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:.7; display:block; }
+  .rejilla { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:14px; }
+  .dato { background:#0b1222; border:1px solid var(--borde); border-radius:10px; padding:10px; }
+  .dato b { display:block; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--suave); font-weight:500; }
+  .dato span { font-size:15px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:right; padding:4px 6px; border-bottom:1px solid var(--borde); } td:first-child, th:first-child { text-align:left; }
+  th { color:var(--suave); font-weight:500; }
+  #vacio { color:var(--suave); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Eco</h1><span class="sub">Consola de la línea</span>
+  <a id="ir-prueba" href="#">Probar una llamada</a>
+</header>
+<main>
+  <div>
+    <section class="panel">
+      <h2>Línea</h2>
+      <div class="linea"><span class="led" id="led"></span><div><div id="l-estado">...</div><div class="suave" id="l-detalle"></div></div></div>
+    </section>
+    <section class="panel">
+      <h2>En curso</h2>
+      <div id="en-curso" class="suave">Ninguna llamada abierta.</div>
+    </section>
+    <section class="panel">
+      <h2>Historial</h2>
+      <div id="historial" class="suave">cargando...</div>
+    </section>
+  </div>
+  <section class="panel" id="detalle">
+    <h2>Detalle</h2>
+    <div id="vacio">Elige una llamada del historial.</div>
+    <div id="det" hidden>
+      <div class="rejilla" id="datos"></div>
+      <div id="conversacion"></div>
+      <h2 style="margin-top:18px">Latencias (s)</h2>
+      <table><thead><tr><th>Turno</th><th>STT</th><th>LLM</th><th>1.er audio</th><th>Total</th></tr></thead><tbody id="lat"></tbody></table>
+      <div class="suave" id="tapado" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+<script>
+const T = new URLSearchParams(location.search).get("t") || "";
+const $ = (id) => document.getElementById(id);
+$("ir-prueba").href = "/?t=" + encodeURIComponent(T);
+let elegida = null;
+const hora = (iso) => iso ? new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+const f2 = (x) => x == null ? "-" : Number(x).toFixed(2);
+
+async function refresca() {
+  const d = await (await fetch("/llamadas?t=" + encodeURIComponent(T))).json();
+  const l = d.linea || {};
+  $("led").className = "led " + (d.en_curso.length ? "ocupada" : (l.estado === "libre" || l.estado === "demo" ? "ok" : ""));
+  $("l-estado").textContent = d.en_curso.length ? "Hablando" : ({ libre: "Libre", demo: "Modo demo" }[l.estado] || l.estado || "desconocido");
+  $("l-detalle").textContent = l.detalle || "";
+  $("en-curso").innerHTML = "";
+  if (!d.en_curso.length) $("en-curso").textContent = "Ninguna llamada abierta.";
+  for (const c of d.en_curso) {
+    const div = document.createElement("div"); div.className = "llamada";
+    div.innerHTML = `<div class="cab"><b></b><span class="suave"></span></div><div class="suave ult"></div>`;
+    div.querySelector("b").textContent = `${c.modo} · ${c.turnos} turnos`;
+    div.querySelector(".cab .suave").textContent = c.duracion_s + " s";
+    div.querySelector(".ult").textContent = c.ultimo;
+    $("en-curso").appendChild(div);
+  }
+  $("historial").innerHTML = d.llamadas.length ? "" : "Todavía no hay llamadas guardadas.";
+  for (const c of d.llamadas) {
+    const div = document.createElement("div"); div.className = "llamada" + (c.sesion === elegida ? " sel" : "");
+    div.innerHTML = `<div class="cab"><span><b></b> <span class="suave modo"></span></span><span class="et"></span></div><div class="suave res"></div>`;
+    div.querySelector("b").textContent = hora(c.inicio);
+    div.querySelector(".modo").textContent = `${c.modo} · ${c.turnos} turnos · ${c.duracion_s} s`;
+    const et = div.querySelector(".et"); et.textContent = c.cualifica ? "cualifica" : "no cualifica"; et.classList.add(c.cualifica ? "si" : "no");
+    div.querySelector(".res").textContent = c.resumen || c.motivo_cualifica || "";
+    div.onclick = () => { elegida = c.sesion; abre(c.sesion); refresca(); };
+    $("historial").appendChild(div);
+  }
+  if (!elegida && d.llamadas.length) { elegida = d.llamadas[0].sesion; abre(elegida); refresca(); }
+}
+
+async function abre(sid) {
+  const d = await (await fetch(`/llamada?t=${encodeURIComponent(T)}&sesion=${sid}`)).json();
+  $("vacio").hidden = true; $("det").hidden = false;
+  const r = d.respuestas || {};
+  const datos = [
+    ["Finalidad", r.finalidad === "inversion" ? "inversión" : r.finalidad],
+    ["Presupuesto", r.presupuesto ? Number(r.presupuesto).toLocaleString("es-ES") + " EUR" : null],
+    ["Pago", r.financiacion == null ? null : (r.financiacion ? "con financiación" : "fondos propios")],
+    ["Plazo", r.plazo], ["Cita", r.cita],
+    ["Resultado", d.cualifica ? "cualifica -> " + (d.destinos || []).join(" + ") : "no cualifica"],
+  ];
+  $("datos").innerHTML = "";
+  for (const [k, v] of datos) { const e = document.createElement("div"); e.className = "dato"; e.innerHTML = "<b></b><span></span>"; e.querySelector("b").textContent = k; e.querySelector("span").textContent = v ?? "-"; $("datos").appendChild(e); }
+  $("conversacion").innerHTML = "";
+  for (const m of d.historial || []) {
+    if (m.content.startsWith("(")) continue;
+    const e = document.createElement("div"); e.className = "msg " + (m.role === "assistant" ? "ia" : "yo");
+    e.innerHTML = '<span class="quien"></span><span class="t"></span>';
+    e.querySelector(".quien").textContent = m.role === "assistant" ? d.agente : "Contacto";
+    e.querySelector(".t").textContent = m.content; $("conversacion").appendChild(e);
+  }
+  $("lat").innerHTML = "";
+  for (const l of d.latencias || []) { const tr = document.createElement("tr"); tr.innerHTML = `<td>${l.turno}</td><td>${f2(l.stt_s)}</td><td>${f2(l.llm_s)}</td><td>${f2(l.primer_audio_s)}</td><td>${f2(l.total_s)}</td>`; $("lat").appendChild(tr); }
+  $("tapado").textContent = `Motivo: ${d.motivo_cualifica}. Interrupciones: ${d.interrupciones}. Frases frenadas por los filtros: ${(d.tapado || []).length}. Backends: STT ${d.backends.stt}, LLM ${d.backends.llm}, TTS ${d.backends.tts}.`;
+}
+refresca(); setInterval(refresca, 3000);
+</script>
+</body>
+</html>

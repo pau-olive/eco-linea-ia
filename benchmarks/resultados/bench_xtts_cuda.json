@@ -1,0 +1,23 @@
+[
+ {
+  "voz": "xtts2-Daisy_Studious-cuda",
+  "primer_trozo_s": 10.316,
+  "total_s": 10.32,
+  "audio_s": 18.37,
+  "rtf": 0.562
+ },
+ {
+  "voz": "xtts2-Sofia_Hellen-cuda",
+  "primer_trozo_s": 10.692,
+  "total_s": 10.69,
+  "audio_s": 18.51,
+  "rtf": 0.578
+ },
+ {
+  "voz": "xtts2-Alma_María-cuda",
+  "primer_trozo_s": 11.906,
+  "total_s": 11.91,
+  "audio_s": 19.84,
+  "rtf": 0.6
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "voz": "xtts2-Sofia_Hellen-stream20",
+  "primer_trozo_s": 0.82,
+  "total_s": 15.66,
+  "audio_s": 18.75,
+  "rtf": 0.835,
+  "trozos": 21,
+  "vram_pico_mb": 2406
+ },
+ {
+  "voz": "xtts2-Sofia_Hellen-stream40",
+  "primer_trozo_s": 1.215,
+  "total_s": 13.52,
+  "audio_s": 18.85,
+  "rtf": 0.717,
+  "trozos": 11,
+  "vram_pico_mb": 2406
+ }
+]

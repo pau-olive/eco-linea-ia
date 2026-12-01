@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eco · prueba de llamada</title>
+<style>
+  :root { --fondo:#0f172a; --panel:#111c33; --borde:#1e2b47; --texto:#e2e8f0; --suave:#94a3b8; --acento:#38bdf8; --ok:#4ade80; --mal:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:15px/1.45 Inter, system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--borde); }
+  header h1 { font-size:18px; margin:0; letter-spacing:.3px; }
+  header .sub { color:var(--suave); font-size:13px; }
+  header nav { margin-left:auto; display:flex; gap:10px; }
+  header a { color:var(--acento); text-decoration:none; font-size:13px; }
+  .chip { font-size:12px; color:var(--suave); border:1px solid var(--borde); border-radius:999px; padding:2px 10px; }
+  main { display:grid; grid-template-columns: 1fr 340px; gap:18px; padding:18px 22px; max-width:1200px; margin:0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--borde); border-radius:12px; padding:16px; }
+  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--acento); margin:0 0 12px; }
+  .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  label { font-size:13px; color:var(--suave); }
+  input[type=text], select { background:#0b1222; color:var(--texto); border:1px solid var(--borde); border-radius:8px; padding:8px 10px; font:inherit; }
+  button { background:var(--acento); color:#0f172a; border:0; border-radius:8px; padding:9px 16px; font:600 14px Inter, system-ui, sans-serif; cursor:pointer; }
+  button.sec { background:transparent; color:var(--texto); border:1px solid var(--borde); }
+  button.peligro { background:var(--mal); color:#0f172a; }
+  button:disabled { opacity:.45; cursor:default; }
+  #charla { height:430px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:4px 2px 4px 0; }
+  .msg { max-width:80%; padding:9px 13px; border-radius:12px; }
+  .ia { background:#16233f; border:1px solid var(--borde); align-self:flex-start; }
+  .yo { background:var(--acento); color:#0f172a; align-self:flex-end; }
+  .sis { color:var(--suave); font-size:13px; align-self:center; text-align:center; }
+  .msg .quien { font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:.7; display:block; margin-bottom:2px; }
+  #escribe { display:flex; gap:8px; margin-top:12px; }
+  #escribe input { flex:1; }
+  #estado { color:var(--suave); font-size:13px; margin-top:8px; min-height:18px; }
+  .paso { display:flex; align-items:flex-start; gap:10px; padding:7px 0; border-bottom:1px solid var(--borde); font-size:14px; }
+  .paso:last-child { border-bottom:0; }
+  .paso .punto { width:10px; height:10px; border-radius:50%; border:2px solid var(--suave); margin-top:5px; flex:none; }
+  .paso.hecho .punto { background:var(--ok); border-color:var(--ok); }
+  .paso .val { color:var(--acento); font-size:13px; }
+  #veredicto { margin-top:10px; font-size:13px; padding:8px 10px; border-radius:8px; background:#0b1222; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:right; padding:4px 6px; border-bottom:1px solid var(--borde); }
+  td:first-child, th:first-child { text-align:left; }
+  th { color:var(--suave); font-weight:500; }
+  .nivel { height:6px; background:#0b1222; border-radius:3px; overflow:hidden; margin-top:6px; }
+  .nivel i { display:block; height:100%; width:0; background:var(--ok); transition:width .08s; }
+  .lateral > .panel + .panel { margin-top:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Eco</h1>
+  <span class="sub">Prueba de llamada con la IA desde el navegador</span>
+  <span class="chip" id="backends">...</span>
+  <nav><a id="ir-consola" href="#">Consola de la línea</a></nav>
+</header>
+<main>
+  <section class="panel">
+    <h2>Llamada</h2>
+    <div class="fila">
+      <label>Tipo
+        <select id="modo"><option value="saliente">La IA te llama (saliente)</option><option value="entrante">Llamas tú (entrante)</option></select>
+      </label>
+      <label>Tu nombre <input type="text" id="nombre" value="Marta" size="10"></label>
+      <button id="llamar">Llamar</button>
+      <button id="colgar" class="peligro" disabled>Colgar</button>
+      <button id="micro" class="sec" disabled title="Hablar con el micrófono (necesita el servicio de Whisper)">Micrófono</button>
+    </div>
+    <div class="nivel" id="nivel" hidden><i></i></div>
+    <div id="charla"><div class="sis">Pulsa «Llamar». Puedes contestar escribiendo o, con Whisper activo, hablando.</div></div>
+    <form id="escribe">
+      <input type="text" id="texto" placeholder="Escribe lo que dirías por teléfono..." autocomplete="off" disabled>
+      <button id="enviar" disabled>Decir</button>
+    </form>
+    <div id="estado">Listo.</div>
+  </section>
+  <aside class="lateral">
+    <section class="panel">
+      <h2>Encuesta</h2>
+      <div id="pasos"></div>
+      <div id="veredicto">Sin datos todavía.</div>
+    </section>
+    <section class="panel">
+      <h2>Latencias por turno (s)</h2>
+      <table><thead><tr><th>Turno</th><th>STT</th><th>LLM</th><th>1.er audio</th><th>Total</th></tr></thead><tbody id="lat"></tbody></table>
+    </section>
+  </aside>
+</main>
+<script>
+const T = new URLSearchParams(location.search).get("t") || "";
+const $ = (id) => document.getElementById(id);
+document.getElementById("ir-consola").href = "/consola?t=" + encodeURIComponent(T);
+let sesion = null, terminada = false, ocupado = false, conMicro = false, sttReal = false;
+let turnoEscrito = false, cola = [], sonando = null, fraseSonando = "", oidoTurno = [], generacion = 0;
+
+function di(clase, quien, texto) {
+  const d = document.createElement("div");
+  d.className = "msg " + clase;
+  d.innerHTML = '<span class="quien"></span><span class="t"></span>';
+  d.querySelector(".quien").textContent = quien;
+  d.querySelector(".t").textContent = texto;
+  $("charla").appendChild(d); $("charla").scrollTop = 1e9;
+  return d;
+}
+function nota(texto) { const d = document.createElement("div"); d.className = "sis"; d.textContent = texto; $("charla").appendChild(d); $("charla").scrollTop = 1e9; }
+function situacion(t) { $("estado").textContent = t; }
+
+// ---- audio: cola de frases. Sin mp3 (TTS demo), la lee la voz del navegador.
+function encolar(texto, b64) { cola.push({ texto, b64 }); if (!sonando) bombear(); }
+function bombear() {
+  const item = cola.shift();
+  if (!item) { sonando = null; fraseSonando = ""; return; }
+  fraseSonando = item.texto;
+  const fin = () => { oidoTurno.push(item.texto); sonando = null; bombear(); };
+  if (item.b64) {
+    const bytes = Uint8Array.from(atob(item.b64), c => c.charCodeAt(0));
+    const a = new Audio(URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" })));
+    sonando = a; a.onended = fin; a.onerror = fin; a.play().catch(fin);
+  } else if ("speechSynthesis" in window && speechSynthesis.getVoices().length) {
+    const u = new SpeechSynthesisUtterance(item.texto); u.lang = "es-ES"; u.rate = 1.05;
+    sonando = u; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+  } else {
+    sonando = { stop: true }; setTimeout(fin, Math.min(2500, 40 * item.texto.length));
+  }
+}
+function callar() {
+  cola = [];
+  if (sonando && sonando.pause) sonando.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  sonando = null;
+}
+const hablandoIA = () => !!sonando || cola.length > 0;
+
+// ---- NDJSON de un turno
+async function leerTurno(resp, gen) {
+  const lector = resp.body.getReader(); const dec = new TextDecoder(); let buf = "", burbuja = null;
+  oidoTurno = [];
+  while (true) {
+    const { value, done } = await lector.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const linea = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!linea) continue;
+      const ev = JSON.parse(linea);
+      if (gen !== generacion) continue;               // turno cortado: no suena
+      if (ev.tipo === "sesion") sesion = ev.sesion;
+      else if (ev.tipo === "persona") { if (!turnoEscrito) di("yo", "Tú (transcrito)", ev.texto); }
+      else if (ev.tipo === "frase") {
+        if (!burbuja) burbuja = di("ia", "Nora", "");
+        const t = burbuja.querySelector(".t"); t.textContent = (t.textContent + " " + ev.texto).trim(); $("charla").scrollTop = 1e9;
+        burbuja.ultima = ev.texto;
+      } else if (ev.tipo === "audio") encolar(burbuja ? burbuja.ultima : "", ev.mp3);
+      else if (ev.tipo === "nada") nota("No se ha entendido nada; repite, por favor.");
+      else if (ev.tipo === "fin") {
+        pintaLatencias(ev.latencias || {});
+        if (ev.terminada) { terminada = true; esperarYColgar(); }
+      }
+    }
+  }
+  leeEstado();
+}
+async function post(ruta, campos, fichero) {
+  const fd = new FormData(); fd.append("t", T);
+  for (const [k, v] of Object.entries(campos)) fd.append(k, v);
+  if (fichero) fd.append("audio", fichero, "frase.webm");
+  const r = await fetch(ruta, { method: "POST", body: fd });
+  if (!r.ok) throw new Error(ruta + " " + r.status);
+  return r;
+}
+
+$("llamar").onclick = async () => {
+  $("charla").innerHTML = ""; $("lat").innerHTML = ""; terminada = false; sesion = null;
+  const modo = $("modo").value;
+  nota(modo === "saliente" ? "Te está llamando " + "Nora" + "... descuelgas." : "Llamas a la inmobiliaria... descuelga la IA.");
+  situacion("Conectando...");
+  activa(true);
+  try { const gen = ++generacion; await leerTurno(await post("/empezar", { modo, nombre: $("nombre").value, origen: "web" }), gen); situacion("En llamada."); }
+  catch (e) { situacion("Error: " + e.message); activa(false); }
+};
+$("colgar").onclick = () => colgar("Has colgado.");
+async function colgar(porque) {
+  callar(); generacion++; paraMicro();
+  if (sesion) { try { const r = await (await post("/colgar", { sesion })).json(); if (r.ok) nota(porque + " Llamada guardada: " + r.fichero); } catch (e) {} }
+  leeEstado(); activa(false); situacion("Llamada terminada.");
+}
+function esperarYColgar() { const mira = () => hablandoIA() ? setTimeout(mira, 300) : colgar("La IA se ha despedido y cuelga."); mira(); }
+function activa(si) {
+  $("llamar").disabled = si; $("colgar").disabled = !si; $("texto").disabled = !si; $("enviar").disabled = !si;
+  $("micro").disabled = !si || !sttReal; if (si) $("texto").focus();
+}
+
+// ---- turno escrito
+$("escribe").onsubmit = async (e) => {
+  e.preventDefault();
+  const texto = $("texto").value.trim(); if (!texto || !sesion || terminada) return;
+  $("texto").value = ""; di("yo", "Tú", texto);
+  turnoEscrito = true; await turno({ texto });
+};
+async function turno(campos, audio) {
+  const corte = hablandoIA();
+  const oido = corte ? oidoTurno.concat(fraseSonando ? [fraseSonando.split(" ").slice(0, 4).join(" ")] : []).join(" ") : "";
+  if (corte) { callar(); nota("Has interrumpido a la IA."); }
+  const gen = ++generacion;
+  try { await leerTurno(await post("/turno", { sesion, interrumpido: corte ? 1 : 0, oido_ia: oido, ...campos }, audio), gen); }
+  catch (e) { situacion("Error: " + e.message); }
+}
+
+// ---- micrófono manos libres (VAD por volumen, como el puente telefónico)
+let flujo, ctx, analizador, grabadora, trozos = [], enFrase = false, silencioMs = 0, vozMs = 0, temporizador;
+$("micro").onclick = async () => conMicro ? paraMicro() : abreMicro();
+async function abreMicro() {
+  try { flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { situacion("Sin permiso de micrófono: " + e.message); return; }
+  ctx = new AudioContext(); analizador = ctx.createAnalyser(); analizador.fftSize = 1024;
+  ctx.createMediaStreamSource(flujo).connect(analizador);
+  conMicro = true; $("micro").textContent = "Micrófono activo"; $("nivel").hidden = false;
+  temporizador = setInterval(vigila, 50);
+}
+function paraMicro() {
+  conMicro = false; clearInterval(temporizador); $("micro").textContent = "Micrófono"; $("nivel").hidden = true;
+  if (grabadora && grabadora.state !== "inactive") grabadora.stop();
+  if (flujo) flujo.getTracks().forEach(t => t.stop());
+  if (ctx) ctx.close();
+}
+function vigila() {
+  const d = new Float32Array(analizador.fftSize); analizador.getFloatTimeDomainData(d);
+  const rms = Math.sqrt(d.reduce((a, x) => a + x * x, 0) / d.length);
+  $("nivel").firstElementChild.style.width = Math.min(100, rms * 600) + "%";
+  const umbral = hablandoIA() ? 0.05 : 0.02;          // más alto con la IA hablando (eco)
+  if (rms > umbral) { vozMs += 50; silencioMs = 0; } else { silencioMs += 50; if (!enFrase) vozMs = Math.max(0, vozMs - 50); }
+  if (!enFrase && vozMs >= (hablandoIA() ? 400 : 150)) {
+    enFrase = true; trozos = [];
+    grabadora = new MediaRecorder(flujo); grabadora.ondataavailable = (e) => trozos.push(e.data);
+    grabadora.onstop = () => { const b = new Blob(trozos, { type: grabadora.mimeType }); if (b.size > 2000) { turnoEscrito = false; turno({}, b); } };
+    grabadora.start();
+    if (hablandoIA()) callar();
+  } else if (enFrase && silencioMs >= 1200) {
+    enFrase = false; vozMs = 0; grabadora.stop();
+  }
+}
+
+// ---- paneles
+function pintaLatencias(l) {
+  if (!l.turno) return;
+  const f = (x) => x == null ? "-" : Number(x).toFixed(2);
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${l.turno}</td><td>${f(l.stt_s)}</td><td>${f(l.llm_s)}</td><td>${f(l.primer_audio_s)}</td><td>${f(l.total_s)}</td>`;
+  $("lat").appendChild(tr);
+}
+const BONITO = { inversion: "inversión", vivir: "vivir", true: "sí", false: "no" };
+async function leeEstado() {
+  if (!sesion) return;
+  const d = await (await fetch(`/estado?t=${encodeURIComponent(T)}&sesion=${sesion}`)).json();
+  $("pasos").innerHTML = "";
+  for (const p of d.preguntas) {
+    const v = d.respuestas[p.id];
+    const div = document.createElement("div"); div.className = "paso" + (v != null ? " hecho" : "");
+    let txt = v == null ? "" : (typeof v === "number" ? v.toLocaleString("es-ES") + " EUR" : (BONITO[String(v)] || v));
+    if (p.id === "financiacion" && v != null) txt = v ? "con financiación" : "fondos propios";
+    div.innerHTML = `<span class="punto"></span><div><div>${p.id[0].toUpperCase() + p.id.slice(1)}</div><div class="val"></div></div>`;
+    div.querySelector(".val").textContent = txt;
+    $("pasos").appendChild(div);
+  }
+  $("veredicto").textContent = d.respuestas.no_volver_a_llamar ? "Pide no volver a ser llamado: se registra y no se insiste."
+    : (d.cualifica ? "Cualifica: " : "Aún no cualifica: ") + d.motivo;
+}
+fetch("/salud").then(r => r.json()).then(s => {
+  $("backends").textContent = `STT ${s.backends.stt} · LLM ${s.backends.llm} · TTS ${s.backends.tts}`;
+  sttReal = s.backends.stt !== "demo";
+});
+</script>
+</body>
+</html>

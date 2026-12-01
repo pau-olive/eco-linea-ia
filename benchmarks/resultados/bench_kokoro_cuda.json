@@ -1,0 +1,23 @@
+[
+ {
+  "voz": "kokoro-ef_dora-cuda",
+  "primer_trozo_s": 0.35,
+  "total_s": 0.35,
+  "audio_s": 15.75,
+  "rtf": 0.022
+ },
+ {
+  "voz": "kokoro-em_alex-cuda",
+  "primer_trozo_s": 0.325,
+  "total_s": 0.33,
+  "audio_s": 15.65,
+  "rtf": 0.021
+ },
+ {
+  "voz": "kokoro-em_santa-cuda",
+  "primer_trozo_s": 0.32,
+  "total_s": 0.32,
+  "audio_s": 15.82,
+  "rtf": 0.02
+ }
+]

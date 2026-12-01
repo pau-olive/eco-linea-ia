@@ -1,0 +1,23 @@
+[
+ {
+  "voz": "kokoro-ef_dora-cpu",
+  "primer_trozo_s": 5.459,
+  "total_s": 5.46,
+  "audio_s": 15.75,
+  "rtf": 0.347
+ },
+ {
+  "voz": "kokoro-em_alex-cpu",
+  "primer_trozo_s": 5.493,
+  "total_s": 5.49,
+  "audio_s": 15.65,
+  "rtf": 0.351
+ },
+ {
+  "voz": "kokoro-em_santa-cpu",
+  "primer_trozo_s": 5.143,
+  "total_s": 5.14,
+  "audio_s": 15.82,
+  "rtf": 0.325
+ }
+]

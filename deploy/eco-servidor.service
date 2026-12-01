@@ -1,0 +1,15 @@
+[Unit]
+Description=Eco: Servidor de conversación
+After=network.target
+
+[Service]
+Type=simple
+User=eco
+WorkingDirectory=/opt/eco
+EnvironmentFile=/opt/eco/.env
+ExecStart=/opt/eco/.venv/bin/python -m eco.servidor
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

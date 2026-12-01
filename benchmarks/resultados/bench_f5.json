@@ -1,0 +1,20 @@
+[
+ {
+  "voz": "f5-es-nfe32",
+  "primer_trozo_s": 7.61,
+  "total_s": 7.61,
+  "audio_s": 16.18,
+  "rtf": 0.47,
+  "vram_pico_mb": 2087,
+  "streaming": false
+ },
+ {
+  "voz": "f5-es-nfe16",
+  "primer_trozo_s": 3.867,
+  "total_s": 3.87,
+  "audio_s": 16.18,
+  "rtf": 0.239,
+  "vram_pico_mb": 2087,
+  "streaming": false
+ }
+]
