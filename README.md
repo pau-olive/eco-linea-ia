@@ -138,10 +138,11 @@ python3 telefono/llamar.py 900000000 --nombre Marta --motivo "pidió informació
 # prueba de punta a punta sin SIM: contesta un cliente grabado dentro de Asterisk
 python3 telefono/llamar.py --falso
 
-# cola: añadir, ver y una vuelta en seco (dice qué haría sin marcar)
-python3 telefono/cola.py anadir 900000000 --nombre Marta
-python3 telefono/cola.py listar
-python3 telefono/cola.py seco
+# cola: añadir, ver y una vuelta en seco (dice qué haría sin marcar). Funciona sin Asterisk:
+# la cola vive en datos/linea/ y solo admite móviles españoles (sustituye 6XXXXXXXX por uno)
+.venv/bin/python telefono/cola.py anadir 6XXXXXXXX --nombre Marta
+.venv/bin/python telefono/cola.py listar
+.venv/bin/python telefono/cola.py seco
 
 # diagnóstico del módem antes de dárselo a Asterisk
 python3 telefono/at.py /dev/ttyUSB2 ATI AT+CPIN? AT+CSQ AT+COPS?

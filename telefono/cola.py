@@ -235,7 +235,13 @@ class Cola:
             if self.seco:
                 log("cola: nada pendiente para ahora")
             return False
-        motivo = self.por_que_ocupada()
+        try:
+            motivo = self.por_que_ocupada()
+        except (OSError, RuntimeError) as e:
+            if not self.seco:
+                raise
+            log(f"cola: sin acceso a Asterisk ({e}); con la línea libre marcaría la fila {fila['id']}")
+            return False
         if motivo:
             if self.seco:
                 log(f"cola: línea ocupada: {motivo}")
